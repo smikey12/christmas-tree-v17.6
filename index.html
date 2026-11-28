@@ -4299,6 +4299,9 @@ window.addEventListener('keydown', (e) => {
         class PhotoParticle {
             constructor(mesh, id, source, title, defaultSlot) {
                 Object.assign(this, { mesh, photoId:id, source, title, defaultSlot });
+                this.print = mesh.getObjectByName('photo-print');
+                this.backing = mesh.getObjectByName('photo-backing');
+                this.outline = mesh.getObjectByName('photo-outline');
                 this.posTree = new THREE.Vector3();
                 this.posScatter = new THREE.Vector3();
                 this.focusPosition = new THREE.Vector3();
@@ -4307,7 +4310,6 @@ window.addEventListener('keydown', (e) => {
             }
             place(slot) {
                 const level = .13 + (slot % 5) * .175;
-                this.swingPhase = slot * 2.4;
                 const angle = slot * 2.4 + .4;
                 const radius = CONFIG.particles.treeRadius*(1-level)*1.03;
                 this.posTree.set(radius*Math.cos(angle), (level-.5)*CONFIG.particles.treeHeight, radius*Math.sin(angle));
@@ -4319,11 +4321,11 @@ window.addEventListener('keydown', (e) => {
                 frame.visible = this.active;
                 if (!this.active) return;
                 const held = mode === 'FOCUS' && frame === target;
-                const picture = frame.children[0];
-                picture.visible = held;
+                this.print.visible = this.backing.visible = held;
+                this.outline.visible = !held;
                 let destination = mode === 'TREE' ? this.posTree : this.posScatter;
                 let scale = mode === 'TREE' ? 2.4 : mode === 'FOCUS' ? 2.0 : 3.35;
-                let roll = .065*Math.sin(clock.elapsedTime*.68 + this.swingPhase) + .045*Math.sin(this.swingPhase);
+                let roll = 0;
                 let pitch = 0;
                 if (held) {
                     const pose = focusPoses[STATE.focusType];
@@ -4333,8 +4335,7 @@ window.addEventListener('keydown', (e) => {
                     this.focusPosition.set(x*width/2, pose.y*height/2, -pose.depth);
                     camera.localToWorld(this.focusPosition);
                     destination = frame.parent.worldToLocal(this.focusPosition);
-                    const bounds = frame.geometry.boundingBox;
-                    const w = bounds.max.x-bounds.min.x, h = bounds.max.y-bounds.min.y;
+                    const {width:w,height:h} = this.backing.geometry.parameters;
                     const c = Math.cos(pose.roll), t = Math.abs(Math.sin(pose.roll));
                     scale = Math.min(height*pose.height/(h*c+w*t), width*(.88-Math.abs(x))/(w*c+h*t));
                     roll = pose.roll;
@@ -4562,86 +4563,45 @@ window.addEventListener('keydown', (e) => {
             }
             arrangePhotos();
         }
-        function makeFrameGeometry(w,h) {
-            const vertices = [], colors = [], indices = [];
-            function strip(outer,inner,tint) {
-                const start = vertices.length/3;
-                const color = new THREE.Color(tint);
-                for (const loop of [outer,inner]) for (const v of loop) {
-                    vertices.push(...v); colors.push(color.r,color.g,color.b);
-                }
-                const n = outer.length;
-                for (let i=0; i<n; i++) {
-                    const a=start+i, b=start+(i+1)%n;
-                    indices.push(a,b,b+n,a,b+n,a+n);
-                }
-            }
-            function rim(offset,z) {
-                const x=w+offset, y=h+offset, c=.095+offset*.4;
-                return [[-x+c,-y,z],[x-c,-y,z],[x,-y+c,z],[x,y-c,z],
-                    [x-c,y,z],[-x+c,y,z],[-x,y-c,z],[-x,-y+c,z]];
-            }
-            // Two polished mouldings with a recessed blue-silver channel.
-            strip(rim(.123,0),rim(.097,.034),0xf5fcff);
-            strip(rim(.097,.034),rim(.072,.009),0x8ba5b8);
-            strip(rim(.072,.009),rim(.034,.012),0x172c3a);
-            strip(rim(.034,.012),rim(.010,.031),0xeffaff);
-            strip(rim(.010,.031),rim(0,0),0x879bac);
-
-            // A fine chain hangs from a circular eyelet and meets both shoulders.
-            const eyeY=h+.38;
-            function eyelet(radius) {
-                return Array.from({length:20},(_,i)=>{
-                    const a=i*TAU/20;
-                    return [radius*Math.cos(a),eyeY+radius*Math.sin(a),.016];
-                });
-            }
-            strip(eyelet(.064),eyelet(.043),0xd0e1eb);
-            for (const side of [-1,1]) {
-                const path=[];
-                for(let i=0;i<=12;i++){
-                    const t=i/12;
-                    path.push([side*w*.71*t,eyeY-.045-(eyeY-.045-h-.07)*t-.035*Math.sin(t*Math.PI)]);
-                }
-                for(let i=1;i<path.length;i++){
-                    const [x,y]=path[i-1], [u,v]=path[i];
-                    const len=Math.hypot(u-x,v-y), dx=(y-v)*.008/len, dy=(u-x)*.008/len;
-                    const k=vertices.length/3;
-                    vertices.push(x-dx,y-dy,.015,u-dx,v-dy,.015,u+dx,v+dy,.015,x+dx,y+dy,.015);
-                    for(let j=0;j<4;j++)colors.push(.58,.73,.85);
-                    indices.push(k,k+1,k+2,k,k+2,k+3);
-                }
-            }
-            const geometry = new THREE.BufferGeometry();
-            geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices,3));
-            geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors,3));
-            geometry.setIndex(indices);
-            geometry.computeVertexNormals();
-            return geometry;
-        }
-
         function addPhotoFrame(source,id,title='我的照片',defaultSlot=-1) {
             const image = new Image();
             image.onload = () => {
                 const aspect = image.naturalWidth/image.naturalHeight;
-                const w = Math.max(.26,.66*Math.min(aspect,1)), h = Math.max(.26,.66/Math.max(aspect,1));
-                const geometry = makeFrameGeometry(w,h);
-                geometry.computeBoundingBox();
-                const silver = new THREE.MeshStandardMaterial({
-                    vertexColors:true, metalness:.26, roughness:.35, emissive:0x101a22
+                const w = 1.2*Math.min(aspect,1), h = 1.2/Math.max(aspect,1);
+                const rim = .1, depth = .05;
+                const brass = new THREE.MeshStandardMaterial({
+                    color:0xbfa06a, metalness:.35, roughness:.6, envMapIntensity:.35, toneMapped:true
                 });
-                const frame = new THREE.Mesh(geometry,silver);
-                frame.name = 'photo-frame';
+                const backing = new THREE.Mesh(new THREE.BoxGeometry(w+2*rim,h+2*rim,depth),brass);
+                backing.name = 'photo-backing';
+                backing.visible = false;
+
+                // While the print is hidden, only the four edges of the same frame are visible.
+                const outline = new THREE.Group();
+                outline.name = 'photo-outline';
+                function edge(width,height,x,y) {
+                    const bar = new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),brass);
+                    bar.position.set(x,y,0);
+                    outline.add(bar);
+                }
+                for (const side of [-1,1]) {
+                    edge(w+2*rim,rim,0,side*(h+rim)/2);
+                    edge(rim,h,side*(w+rim)/2,0);
+                }
+
                 const texture = new THREE.Texture(image);
                 texture.colorSpace = THREE.SRGBColorSpace;
+                texture.anisotropy = Math.min(8,renderer.capabilities.getMaxAnisotropy());
                 texture.needsUpdate = true;
-                const photoWidth = Math.min(2*w,2*h*aspect);
-                const picture = new THREE.Mesh(new THREE.PlaneGeometry(photoWidth,photoWidth/aspect),
-                    new THREE.MeshBasicMaterial({map:texture,toneMapped:false,fog:false}));
+                const print = new THREE.MeshBasicMaterial({map:texture,toneMapped:false});
+                print.color.setRGB(.85,.85,.85);
+                const picture = new THREE.Mesh(new THREE.PlaneGeometry(w,h),print);
                 picture.name = 'photo-print';
-                picture.position.z = -.006;
+                picture.position.z = .04;
                 picture.visible = false;
-                frame.add(picture);
+                const frame = new THREE.Group();
+                frame.name = 'photo-frame';
+                frame.add(picture,backing,outline);
                 frame.scale.setScalar(2.4);
                 photoMeshGroup.add(frame);
                 particleSystem.push(new PhotoParticle(frame,id,source,title,defaultSlot));
