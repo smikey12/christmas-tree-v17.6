@@ -202,18 +202,21 @@
             #gesture-toggle { display: none; }
             #webcam-wrapper { width: 140px; height: 105px; }
         }
-        #photo-focus { position: absolute; z-index: 8; inset: 0; display: grid; place-items: center; margin: 0; pointer-events: none; background: radial-gradient(ellipse at center,rgba(3,8,16,.16),transparent 70%); }
-        #photo-focus { align-content: center; gap: 6px; }
-        #photo-focus figcaption { max-width: 84vw; box-sizing: border-box; padding: 3px 9px; border-radius: 5px; background: rgba(4,10,18,.82); color: #e2edf6; font: 13px/1.5 system-ui, sans-serif; text-align: center; }
-        #photo-focus figcaption a { color: inherit; pointer-events: auto; }
+        #photo-focus { position: absolute; z-index: 8; inset: 0; display: grid; place-items: center; align-content: center; gap: 10px; margin: 0; pointer-events: none;
+            background: radial-gradient(ellipse at center, rgba(7,16,26,.45) 10%,rgba(3,8,16,.69) 100%); }
         #photo-focus[hidden] { display: none; }
-        #photo-focus img { display: block; max-width: min(52vw,460px); max-height: 42vh; width: auto; height: auto; box-sizing: border-box; object-fit: contain; border: clamp(5px,.8vw,10px) solid #f1f4f5; box-shadow: 0 8px 45px #040a12c9,0 0 22px #d4eafa44; }
+        #photo-focus img { display: block; max-width: min(80vw,1080px); max-height: 70vh; width: auto; height: auto; box-sizing: border-box; object-fit: contain;
+            border: clamp(6px,.75vmin,11px) solid #ecf1f2; outline: 1px solid #97aaba; box-shadow: 0 16px 65px #01050bcc,0 0 0 4px #142432,0 0 0 5px #8399a875; }
+        #photo-focus figcaption { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .55em; max-width: 90vw; padding: 5px 12px; color: #b1c6d4; font: 13px/1.5 system-ui,sans-serif; text-align: center; text-shadow: 0 1px 5px #020710; }
+        #photo-focus figcaption[hidden] { display:none; }
+        #photo-focus figcaption span { color: #e9f2f6; font-weight: 600; }
+        #photo-focus figcaption a { color: inherit; pointer-events: auto; text-underline-offset: 3px; }
         @media (max-width: 760px), (hover: none) and (pointer: coarse) {
-            #photo-focus img { max-width: min(76vw,320px); max-height: 40dvh; }
+            #photo-focus img { max-width: 91vw; max-height: 62dvh; }
         }
         @media (prefers-reduced-motion: no-preference) {
-            #photo-focus:not([hidden]) img { animation: reveal-photo .18s ease-out; }
-            @keyframes reveal-photo { from { opacity: 0; transform: scale(.88); } to { opacity: 1; transform: scale(1); } }
+            #photo-focus:not([hidden]) img { animation: reveal-photo .34s cubic-bezier(.2,.72,.24,1); }
+            @keyframes reveal-photo { from { opacity: 0; transform: translate(var(--grab-x,0px),var(--grab-y,0px)) scale(.28); } to { opacity: 1; transform: none; } }
         }
     </style><script>/* Three.js r160
 The MIT License
@@ -4162,6 +4165,9 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
                 if (score < nearest) { nearest = score; best = photo; }
             }
             if (!best) return false;
+            best.mesh.getWorldPosition(projected).project(camera);
+            focusFrame.style.setProperty('--grab-x', Math.max(-1,Math.min(1,projected.x))*window.innerWidth/2+'px');
+            focusFrame.style.setProperty('--grab-y', -Math.max(-1,Math.min(1,projected.y))*window.innerHeight/2+'px');
             focusImage.src = best.source;
             focusImage.alt = best.title;
             const caption = focusFrame.querySelector('figcaption');
@@ -4264,7 +4270,16 @@ window.addEventListener('keydown', (e) => {
         function initThree() {
             const container = document.getElementById('canvas-container');
             scene = new THREE.Scene();
-            scene.background = new THREE.Color(CONFIG.colors.bg);
+            const sky = document.createElement('canvas');
+            sky.width = sky.height = 512;
+            const ctx = sky.getContext('2d');
+            const moonlight = ctx.createRadialGradient(253,192,5,256,230,322);
+            moonlight.addColorStop(0,'#152430');
+            moonlight.addColorStop(.52,'#0b1520');
+            moonlight.addColorStop(1,'#050a11');
+            ctx.fillStyle = moonlight; ctx.fillRect(0,0,512,512);
+            scene.background = new THREE.CanvasTexture(sky);
+            scene.background.colorSpace = THREE.SRGBColorSpace;
             scene.fog = new THREE.FogExp2(CONFIG.colors.bg, 0.01);
             camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1000);
             camera.position.set(0, 3.4, CONFIG.camera.z);
@@ -4299,7 +4314,8 @@ window.addEventListener('keydown', (e) => {
                 this.active = true;
             }
             place(slot) {
-                const level = (slot % 5 + .5)/5;
+                const level = .13 + (slot % 5) * .175;
+                this.swingPhase = slot * 2.4;
                 const angle = slot * 2.4 + .4;
                 const radius = CONFIG.particles.treeRadius*(1-level)*1.03;
                 this.posTree.set(radius*Math.cos(angle), (level-.5)*CONFIG.particles.treeHeight, radius*Math.sin(angle));
@@ -4311,7 +4327,8 @@ window.addEventListener('keydown', (e) => {
                 if (!this.mesh.visible) return;
                 this.mesh.position.lerp(mode==='TREE' ? this.posTree : this.posScatter, 4*dt);
                 this.mesh.lookAt(camera.position);
-                const size = mode==='TREE' ? .8 : 2;
+                this.mesh.rotateZ(.065*Math.sin(clock.elapsedTime*.68 + this.swingPhase) + .045*Math.sin(this.swingPhase));
+                const size = mode==='TREE' ? 2.4 : 3.35;
                 this.mesh.scale.setScalar(THREE.MathUtils.lerp(this.mesh.scale.x,size,6*dt));
             }
         }
@@ -4393,7 +4410,7 @@ window.addEventListener('keydown', (e) => {
                     + .25 * Math.abs(fan) + .16 * (Math.random()-.5);
                 const bright = Math.random();
                 // A few broad, low-intensity halos fill the gaps between tiny snow grains.
-                const halo = bright < .065;
+                const halo = bright < .045;
                 const grainSize = halo ? 2.8 + 1.5*u : bright>.995 ? 2.05 : .59 + .98*Math.random();
                 const light = halo ? .065 + .075*u : bright>.995 ? 1.35 : (.36+.72*u*u) * (.58+.62*Math.random());
                 return [r*Math.cos(a), y, r*Math.sin(a), grainSize, light];
@@ -4426,7 +4443,7 @@ window.addEventListener('keydown', (e) => {
                 const u = Math.random(), strand = (Math.floor(Math.random()*13)-6)/6;
                 const d = .12 + 1.58*u, side = strand*.53*(1-u) + .022*(Math.random()-.5);
                 return [d*Math.cos(a)-side*Math.sin(a), height/2+2.45+d*Math.sin(a)+side*Math.cos(a),
-                    .26*(1-u)*(1-Math.abs(strand)), 1.15+Math.random()*.8, 1.15+Math.random()*.78];
+                    .26*(1-u)*(1-Math.abs(strand)), 1.0+Math.random()*.65, .76 + .75*Math.abs(strand) + .15*Math.random()];
             });
             mainGroup.add(photoMeshGroup);
         }
@@ -4529,23 +4546,60 @@ window.addEventListener('keydown', (e) => {
             arrangePhotos();
         }
         function makeFrameGeometry(aspect) {
-            // Four bevelled edges around a completely open centre.
-            const halfWidth = Math.max(.20, .60 * Math.min(aspect, 1));
-            const halfHeight = Math.max(.20, .60 / Math.max(aspect, 1));
-            const vertices = [], indices = [];
-            const profile = [[.12,-.035], [.095,.035], [.035,.035], [0,-.01]];
-            for (const [rim,z] of profile) {
-                const x = halfWidth + rim, y = halfHeight + rim;
-                vertices.push(-x,-y,z, x,-y,z, x,y,z, -x,y,z);
+            const w = Math.max(.26, .66*Math.min(aspect,1));
+            const h = Math.max(.26, .66/Math.max(aspect,1));
+            const vertices = [], colors = [], indices = [];
+            function strip(outer,inner,tint) {
+                const start = vertices.length/3;
+                const color = new THREE.Color(tint);
+                for (const loop of [outer,inner]) for (const v of loop) {
+                    vertices.push(...v); colors.push(color.r,color.g,color.b);
+                }
+                const n = outer.length;
+                for (let i=0; i<n; i++) {
+                    const a=start+i, b=start+(i+1)%n;
+                    indices.push(a,b,b+n,a,b+n,a+n);
+                }
             }
-            for (let layer = 0; layer < profile.length-1; layer++) {
-                for (let side = 0; side < 4; side++) {
-                    const a = layer*4 + side, b = layer*4 + (side+1)%4;
-                    indices.push(a,b,b+4, a,b+4,a+4);
+            function rim(offset,z) {
+                const x=w+offset, y=h+offset, c=.095+offset*.4;
+                return [[-x+c,-y,z],[x-c,-y,z],[x,-y+c,z],[x,y-c,z],
+                    [x-c,y,z],[-x+c,y,z],[-x,y-c,z],[-x,-y+c,z]];
+            }
+            // Two polished mouldings with a recessed blue-silver channel.
+            strip(rim(.123,0),rim(.097,.034),0xf5fcff);
+            strip(rim(.097,.034),rim(.072,.009),0x8ba5b8);
+            strip(rim(.072,.009),rim(.034,.012),0x172c3a);
+            strip(rim(.034,.012),rim(.010,.031),0xeffaff);
+            strip(rim(.010,.031),rim(0,0),0x879bac);
+
+            // A fine chain hangs from a circular eyelet and meets both shoulders.
+            const eyeY=h+.38;
+            function eyelet(radius) {
+                return Array.from({length:20},(_,i)=>{
+                    const a=i*TAU/20;
+                    return [radius*Math.cos(a),eyeY+radius*Math.sin(a),.016];
+                });
+            }
+            strip(eyelet(.064),eyelet(.043),0xd0e1eb);
+            for (const side of [-1,1]) {
+                const path=[];
+                for(let i=0;i<=12;i++){
+                    const t=i/12;
+                    path.push([side*w*.71*t,eyeY-.045-(eyeY-.045-h-.07)*t-.035*Math.sin(t*Math.PI)]);
+                }
+                for(let i=1;i<path.length;i++){
+                    const [x,y]=path[i-1], [u,v]=path[i];
+                    const len=Math.hypot(u-x,v-y), dx=(y-v)*.008/len, dy=(u-x)*.008/len;
+                    const k=vertices.length/3;
+                    vertices.push(x-dx,y-dy,.015,u-dx,v-dy,.015,u+dx,v+dy,.015,x+dx,y+dy,.015);
+                    for(let j=0;j<4;j++)colors.push(.58,.73,.85);
+                    indices.push(k,k+1,k+2,k,k+2,k+3);
                 }
             }
             const geometry = new THREE.BufferGeometry();
             geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices,3));
+            geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors,3));
             geometry.setIndex(indices);
             geometry.computeVertexNormals();
             return geometry;
@@ -4556,11 +4610,11 @@ window.addEventListener('keydown', (e) => {
             image.onload = () => {
                 const geometry = makeFrameGeometry(image.naturalWidth/image.naturalHeight);
                 const silver = new THREE.MeshStandardMaterial({
-                    color:0xd8e5ee, metalness:.52, roughness:.32, emissive:0x33414b
+                    vertexColors:true, metalness:.26, roughness:.35, emissive:0x101a22
                 });
                 const frame = new THREE.Mesh(geometry,silver);
                 frame.name = 'photo-frame';
-                frame.scale.setScalar(.8);
+                frame.scale.setScalar(2.4);
                 photoMeshGroup.add(frame);
                 particleSystem.push(new PhotoParticle(frame,id,source,title,defaultSlot));
                 arrangePhotos();
