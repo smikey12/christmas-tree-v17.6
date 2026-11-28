@@ -192,6 +192,16 @@
         @media (max-height:460px) and (orientation:landscape) {
             #title-container.winter-title { top: 77%; }
         }
+        #gesture-toggle { padding: 6px 13px; }
+        #gesture-toggle[aria-pressed="true"] { border-color: #afd9ef; }
+        #webcam-wrapper { border-radius: 10px; width: 184px; height: 138px; }
+        #cam-msg { font-size: 12px; padding: 14px 6px 5px; background: linear-gradient(transparent, rgba(0,0,0,.9)); }
+        #cam-status { background: #85919c; box-shadow: none; }
+        #cam-status.active { background: #b0ffda; box-shadow: 0 0 5px #89e2c0; }
+        @media (max-width:760px), (hover:none) and (pointer:coarse) {
+            #gesture-toggle { display: none; }
+            #webcam-wrapper { width: 140px; height: 105px; }
+        }
     </style><script>/* Three.js r160
 The MIT License
 
@@ -4013,14 +4023,12 @@ three/build/three.module.js:
    * SPDX-License-Identifier: MIT
    *)
 */
-</script><script type="importmap">
-        { "imports": { "@mediapipe/tasks-vision": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/+esm" } }
-    </script></head><body><div id="loader"><div class="spinner"></div><div class="loader-text">SYSTEM INITIALIZING</div></div><div id="canvas-container"></div><div id="title-container" class="winter-title"><h1 id="display-line1" class="title-line">Merry</h1><h1 id="display-line2" class="title-line">Christmas</h1></div><div id="ui-layer"><div id="top-right-controls"><button class="elegant-btn glass-panel" id="fs-btn" onclick="toggleFullScreen()" style="padding: 6px 12px;">⛶ 全屏显示</button><button class="elegant-btn glass-panel" id="toggle-ui-btn" onclick="toggleUI()" style="padding: 6px 12px;">场景设置</button></div><div id="left-sidebar"><div class="top-left-panel glass-panel"><div class="ui-title-main">场景定制</div>
-                <div class="ui-title-sub">祝福语录</div><div class="control-row"><input type="text" id="input-line1" class="input-glass" placeholder="第一行文字" oninput="updateTextConfig()"><input type="text" id="input-line2" class="input-glass" placeholder="第二行文字" oninput="updateTextConfig()" style="margin-top:2px;"></div><div class="ui-title-sub">字体风格</div><select id="font-select" class="input-glass" onchange="updateTextConfig()"><option value="winter">雪夜斜体</option><option value="style1">书法韵味</option><option value="style2">古典衬线</option><option value="style3">优雅手写</option><option value="style4">艺术线条</option><option value="style5">复古重磅</option></select><div class="control-row"><div class="ui-title-sub" style="margin-top:6px;">大小 & 颜色</div><div style="display:flex; gap:8px; align-items:center;"><input type="range" min="50" max="250" value="100" id="slider-fontsize" oninput="updateTextConfig()"><input type="color" id="color-picker" value="#e3f1ff" oninput="updateTextConfig()" style="width:30px; height:20px; border:none;"></div></div><div class="ui-title-sub" style="border-top:1px solid rgba(255,255,255,0.05); padding-top:6px; margin-top:6px;">背景音乐</div><div style="display:flex; gap:8px; margin-bottom:4px;"><button class="elegant-btn" onclick="toggleMusicPlay()" id="play-btn" style="flex:2; font-size:14px;">⏯</button><button class="elegant-btn" onclick="replayMusic()" style="flex:1; font-size:14px;">⟲</button></div><div class="control-row"><span class="control-label" style="text-align:center;">音量调节</span><input type="range" min="0" max="100" value="50" id="slider-volume" oninput="updateVolume(this.value)"></div><div class="ui-title-sub" style="border-top:1px solid rgba(255,255,255,0.05); padding-top:6px; margin-top:6px;">粒子控制</div><div class="control-row"><label class="control-label" for="render-quality">渲染画质</label><select class="input-glass" id="render-quality"><option value="high">高清</option><option value="smooth">流畅</option></select></div><div class="particle-scroll-container"><div class="control-row"><span class="control-label">霜晶密度 (树)</span><input type="range" min="500" max="3000" value="1500" id="slider-tree"></div><div class="control-row"><span class="control-label">星尘密度 (光环)</span><input type="range" min="500" max="5000" value="2500" id="slider-dust"></div><div class="control-row"><span class="control-label">雪花数量</span><input type="range" min="0" max="3000" step="100" value="1500" id="slider-snow-count" onchange="updateSnowSettings()"></div><div class="control-row"><span class="control-label">雪花大小</span><input type="range" min="0.05" max="0.3" step="0.01" value="0.12" id="slider-snow-size" onchange="updateSnowSettings()"></div><div class="control-row"><span class="control-label">下落速度</span><input type="range" min="1.0" max="8.0" step="0.5" value="3.5" id="slider-snow-speed" oninput="updateSnowSpeed(this.value)"></div></div><button class="elegant-btn" style="width:100%; margin-top:8px;" onclick="applyParticleSettings()">应用粒子密度</button></div><div class="top-left-panel glass-panel"><div class="ui-title-main">交互中控</div><div class="ui-title-sub">形态切换</div><div class="interaction-grid"><button class="elegant-btn" style="flex:1;" onclick="setMode('TREE')">聚合 (Space)</button><button class="elegant-btn" style="flex:1;" onclick="setMode('SCATTER')">散开 (Z)</button></div><button class="elegant-btn" style="width:100%;" onclick="triggerPhotoGrab()">抓取照片 (X)</button><div class="control-row" style="margin-top:8px;"><span class="control-label">旋转速度 (散开)</span><input type="range" min="0.1" max="5.0" step="0.1" value="1.4" oninput="updateRotationSpeed(this.value)"></div><div class="direction-pad"><div></div><div class="dir-btn" onmousedown="startRotate('up')" onmouseup="stopRotate()" onmouseleave="stopRotate()">▲</div><div></div><div class="dir-btn" onmousedown="startRotate('left')" onmouseup="stopRotate()" onmouseleave="stopRotate()">◀</div><div class="dir-btn" onclick="resetRotation()" style="font-size:10px;">●</div><div class="dir-btn" onmousedown="startRotate('right')" onmouseup="stopRotate()" onmouseleave="stopRotate()">▶</div><div></div><div class="dir-btn" onmousedown="startRotate('down')" onmouseup="stopRotate()" onmouseleave="stopRotate()">▼</div><div></div></div></div></div><div class="bottom-left-panel glass-panel"><div class="ui-title-main" style="font-size:12px; margin-bottom:5px;">资源管理</div><label class="elegant-btn"> + 上传照片 <input type="file" id="file-input" multiple accept="image/*"> </label><button class="elegant-btn" onclick="openDeleteManager()">▣ 管理照片</button><label class="elegant-btn" id="music-upload-label"> ♫ 背景音乐 <input type="file" id="music-input" accept=".mp3,audio/mpeg"> </label><button class="elegant-btn" id="toggle-cam-btn" onclick="toggleCameraDisplay()">📷 隐藏画面</button></div></div><div id="gesture-hint">正在初始化系统...</div><div id="webcam-wrapper"><canvas id="webcam-canvas" width="320" height="240"></canvas><div id="cam-status"></div><div id="cam-msg">摄像头未启动</div><button id="cam-retry" class="cam-retry" title="重试摄像头">重试</button></div><video id="webcam-video" autoplay playsinline muted style="display:none"></video><div id="delete-manager" class="hidden"><div class="manager-title">照片库管理</div><div id="photo-grid"></div><div class="manager-actions"><button class="elegant-btn btn-red glass-panel" onclick="clearAllPhotos()" style="padding: 8px 20px;">清空所有</button><button class="elegant-btn glass-panel" onclick="closeDeleteManager()" style="padding: 8px 20px;">关闭</button></div></div><div id="mobile-bar">
+</script></head><body><div id="loader"><div class="spinner"></div><div class="loader-text">SYSTEM INITIALIZING</div></div><div id="canvas-container"></div><div id="title-container" class="winter-title"><h1 id="display-line1" class="title-line">Merry</h1><h1 id="display-line2" class="title-line">Christmas</h1></div><div id="ui-layer"><div id="top-right-controls"><button type="button" class="elegant-btn glass-panel" id="gesture-toggle" aria-pressed="false">开启手势</button><button class="elegant-btn glass-panel" id="fs-btn" onclick="toggleFullScreen()" style="padding: 6px 12px;">⛶ 全屏显示</button><button class="elegant-btn glass-panel" id="toggle-ui-btn" onclick="toggleUI()" style="padding: 6px 12px;">场景设置</button></div><div id="left-sidebar"><div class="top-left-panel glass-panel"><div class="ui-title-main">场景定制</div>
+                <div class="ui-title-sub">祝福语录</div><div class="control-row"><input type="text" id="input-line1" class="input-glass" placeholder="第一行文字" oninput="updateTextConfig()"><input type="text" id="input-line2" class="input-glass" placeholder="第二行文字" oninput="updateTextConfig()" style="margin-top:2px;"></div><div class="ui-title-sub">字体风格</div><select id="font-select" class="input-glass" onchange="updateTextConfig()"><option value="winter">雪夜斜体</option><option value="style1">书法韵味</option><option value="style2">古典衬线</option><option value="style3">优雅手写</option><option value="style4">艺术线条</option><option value="style5">复古重磅</option></select><div class="control-row"><div class="ui-title-sub" style="margin-top:6px;">大小 & 颜色</div><div style="display:flex; gap:8px; align-items:center;"><input type="range" min="50" max="250" value="100" id="slider-fontsize" oninput="updateTextConfig()"><input type="color" id="color-picker" value="#e3f1ff" oninput="updateTextConfig()" style="width:30px; height:20px; border:none;"></div></div><div class="ui-title-sub" style="border-top:1px solid rgba(255,255,255,0.05); padding-top:6px; margin-top:6px;">背景音乐</div><div style="display:flex; gap:8px; margin-bottom:4px;"><button class="elegant-btn" onclick="toggleMusicPlay()" id="play-btn" style="flex:2; font-size:14px;">⏯</button><button class="elegant-btn" onclick="replayMusic()" style="flex:1; font-size:14px;">⟲</button></div><div class="control-row"><span class="control-label" style="text-align:center;">音量调节</span><input type="range" min="0" max="100" value="50" id="slider-volume" oninput="updateVolume(this.value)"></div><div class="ui-title-sub" style="border-top:1px solid rgba(255,255,255,0.05); padding-top:6px; margin-top:6px;">粒子控制</div><div class="control-row"><label class="control-label" for="render-quality">渲染画质</label><select class="input-glass" id="render-quality"><option value="high">高清</option><option value="smooth">流畅</option></select></div><div class="particle-scroll-container"><div class="control-row"><span class="control-label">霜晶密度 (树)</span><input type="range" min="500" max="3000" value="1500" id="slider-tree"></div><div class="control-row"><span class="control-label">星尘密度 (光环)</span><input type="range" min="500" max="5000" value="2500" id="slider-dust"></div><div class="control-row"><span class="control-label">雪花数量</span><input type="range" min="0" max="3000" step="100" value="1500" id="slider-snow-count" onchange="updateSnowSettings()"></div><div class="control-row"><span class="control-label">雪花大小</span><input type="range" min="0.05" max="0.3" step="0.01" value="0.12" id="slider-snow-size" onchange="updateSnowSettings()"></div><div class="control-row"><span class="control-label">下落速度</span><input type="range" min="1.0" max="8.0" step="0.5" value="3.5" id="slider-snow-speed" oninput="updateSnowSpeed(this.value)"></div></div><button class="elegant-btn" style="width:100%; margin-top:8px;" onclick="applyParticleSettings()">应用粒子密度</button></div><div class="top-left-panel glass-panel"><div class="ui-title-main">交互中控</div><div class="ui-title-sub">形态切换</div><div class="interaction-grid"><button class="elegant-btn" style="flex:1;" onclick="setMode('TREE')">聚合 (Space)</button><button class="elegant-btn" style="flex:1;" onclick="setMode('SCATTER')">散开 (Z)</button></div><button class="elegant-btn" style="width:100%;" onclick="triggerPhotoGrab()">抓取照片 (X)</button><div class="control-row" style="margin-top:8px;"><span class="control-label">旋转速度 (散开)</span><input type="range" min="0.1" max="5.0" step="0.1" value="1.4" oninput="updateRotationSpeed(this.value)"></div><div class="direction-pad"><div></div><div class="dir-btn" onmousedown="startRotate('up')" onmouseup="stopRotate()" onmouseleave="stopRotate()">▲</div><div></div><div class="dir-btn" onmousedown="startRotate('left')" onmouseup="stopRotate()" onmouseleave="stopRotate()">◀</div><div class="dir-btn" onclick="resetRotation()" style="font-size:10px;">●</div><div class="dir-btn" onmousedown="startRotate('right')" onmouseup="stopRotate()" onmouseleave="stopRotate()">▶</div><div></div><div class="dir-btn" onmousedown="startRotate('down')" onmouseup="stopRotate()" onmouseleave="stopRotate()">▼</div><div></div></div></div></div><div class="bottom-left-panel glass-panel"><div class="ui-title-main" style="font-size:12px; margin-bottom:5px;">资源管理</div><label class="elegant-btn"> + 上传照片 <input type="file" id="file-input" multiple accept="image/*"> </label><button class="elegant-btn" onclick="openDeleteManager()">▣ 管理照片</button><label class="elegant-btn" id="music-upload-label"> ♫ 背景音乐 <input type="file" id="music-input" accept=".mp3,audio/mpeg"> </label><button class="elegant-btn" id="toggle-cam-btn" onclick="toggleCameraDisplay()">开启手势</button></div></div><div id="gesture-hint">正在初始化系统...</div><div id="webcam-wrapper" class="camera-hidden"><canvas id="webcam-canvas" width="320" height="240"></canvas><div id="cam-status"></div><div id="cam-msg" role="status">摄像头未启动</div><button id="cam-retry" class="cam-retry" title="重试摄像头">重试</button></div><video id="webcam-video" autoplay playsinline muted style="display:none"></video><div id="delete-manager" class="hidden"><div class="manager-title">照片库管理</div><div id="photo-grid"></div><div class="manager-actions"><button class="elegant-btn btn-red glass-panel" onclick="clearAllPhotos()" style="padding: 8px 20px;">清空所有</button><button class="elegant-btn glass-panel" onclick="closeDeleteManager()" style="padding: 8px 20px;">关闭</button></div></div><div id="mobile-bar">
             <button class="mbtn" id="mb-tree"><b>🎄</b><span>聚合</span></button>
             <button class="mbtn" id="mb-scatter"><b>✨</b><span>散开</span></button>
             <button class="mbtn" id="mb-grab"><b>🖼</b><span>抓图</span></button>
-            <button class="mbtn" id="mb-cam"><b>📷</b><span>镜头</span></button>
+            <button class="mbtn" id="mb-cam"><b>📷</b><span>开启手势</span></button>
             <button class="mbtn" id="mb-settings"><b>⚙</b><span>设置</span></button>
         </div><script type="module">const THREE = SnowGraphics;
         const { EffectComposer, RenderPass, UnrealBloomPass, RoomEnvironment } = THREE;
@@ -4076,7 +4084,7 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
                 if(ms){ bgmAudio.src=URL.createObjectURL(ms); if(EXPORTED_DATA) { document.body.addEventListener('click', () => { if(!isMusicPlaying) toggleMusicPlay(); }, { once: true }); } updatePlayBtnUI(false); } 
             } catch(e){console.warn(e);}
             
-            initMediaPipe(); 
+
             initDraggableTitle();
             
             setMode('TREE');
@@ -4084,7 +4092,6 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
 
         function initDraggableTitle(){const t=document.getElementById('title-container');let d=false,ox=0,oy=0;const start=e=>{const r=t.getBoundingClientRect();d=true;ox=e.clientX-r.left;oy=e.clientY-r.top;t.style.transform='none';t.style.left=r.left+'px';t.style.top=r.top+'px';};const move=e=>{if(!d)return;const w=window.innerWidth,h=window.innerHeight;t.style.left=Math.max(-30,Math.min(w-60,Math.round(e.clientX-ox)))+'px';t.style.top=Math.max(0,Math.min(h-70,Math.round(e.clientY-oy)))+'px';};t.addEventListener('pointerdown',e=>{try{t.setPointerCapture(e.pointerId)}catch(_){};start(e);});t.addEventListener('pointermove',move);['pointerup','pointercancel','pointerleave'].forEach(n=>t.addEventListener(n,()=>{d=false;}));}
         window.toggleUI=()=> { STATE.uiVisible=!STATE.uiVisible; document.getElementById('toggle-ui-btn').textContent = STATE.uiVisible ? '收起设置' : '场景设置'; document.getElementById('left-sidebar').classList.toggle('panel-hidden', !STATE.uiVisible); document.querySelector('.bottom-left-panel').classList.toggle('panel-hidden', !STATE.uiVisible); };
-        window.toggleCameraDisplay=()=> { STATE.cameraVisible=!STATE.cameraVisible; document.getElementById('toggle-cam-btn').textContent = STATE.cameraVisible ? '隐藏镜头' : '显示镜头'; document.getElementById('webcam-wrapper').classList.toggle('camera-hidden', !STATE.cameraVisible); refreshHint(); };
         window.toggleFullScreen=()=> { if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen(); };
         function loadTextConfig() {
             const saved = JSON.parse(localStorage.getItem('v16_text_config')) || {};
@@ -4253,7 +4260,7 @@ window.addEventListener('keydown', (e) => {
             light.position.set(3,8,15);
             scene.add(light);
         }
-        function setupPostProcessing() { const r=new RenderPass(scene,camera); const b=new UnrealBloomPass(new THREE.Vector2(window.innerWidth,window.innerHeight),1.5,0.4,0.85); b.threshold=0.86; b.strength=IS_MOBILE?0.42:0.55; b.radius=IS_MOBILE?0.32:0.4; composer=new EffectComposer(renderer); composer.addPass(r); composer.addPass(b); }
+        function setupPostProcessing() { const r=new RenderPass(scene,camera); const b=new UnrealBloomPass(new THREE.Vector2(window.innerWidth,window.innerHeight),1.5,0.4,0.85); b.threshold=0.86; b.strength=IS_MOBILE?0.31:0.38; b.radius=IS_MOBILE?0.32:0.4; composer=new EffectComposer(renderer); composer.addPass(r); composer.addPass(b); }
         window.updateSnowSettings=()=> { CONFIG.snow.sizeBase=parseFloat(document.getElementById('slider-snow-size').value); CONFIG.snow.count=parseInt(document.getElementById('slider-snow-count').value); createSnow(); };
         window.updateSnowSpeed=(v)=> { CONFIG.snow.speed=parseFloat(v); };
         class Particle {
@@ -4332,11 +4339,11 @@ window.addEventListener('keydown', (e) => {
                 const t = (level + .3) / 42;
                 const count = Math.round(6 + 24 * (1 - t));
                 for (let j = 0; j < count; j++) {
-                    branches.push({ t, angle: TAU * j / count + level * 2.4,
+                    branches.push({ t: t + (Math.random()-.5)*.014, angle: TAU * j / count + level * 2.4,
                         length: radius * Math.pow(1-t,.9) * (.91 + .15*Math.random()) });
                 }
             }
-            frostLayer(mainGroup, CONFIG.particles.count * 23, () => {
+            frostLayer(mainGroup, CONFIG.particles.count * 52, () => {
                 const b = branches[Math.floor(Math.random() * branches.length)];
                 const u = Math.sqrt(Math.random()), fan = Math.random() * 2 - 1;
                 const a = b.angle + fan * .18 * Math.sin(Math.PI * u) + .018 * Math.random();
@@ -4344,8 +4351,11 @@ window.addEventListener('keydown', (e) => {
                 const y = height * (b.t - .5) + (1-b.t) * (1.8-3*u+1.4*u**4)
                     + .25 * Math.abs(fan) + .16 * (Math.random()-.5);
                 const bright = Math.random();
-                return [r*Math.cos(a), y, r*Math.sin(a), bright>.989 ? 3.4 : .7 + 1.8*Math.random(),
-                    bright>.989 ? 2.2 : (.28+.77*u*u) * (.55+.65*Math.random())];
+                // A few broad, low-intensity halos fill the gaps between tiny snow grains.
+                const halo = bright < .065;
+                const grainSize = halo ? 2.8 + 1.5*u : bright>.995 ? 2.05 : .59 + .98*Math.random();
+                const light = halo ? .065 + .075*u : bright>.995 ? 1.35 : (.36+.72*u*u) * (.58+.62*Math.random());
+                return [r*Math.cos(a), y, r*Math.sin(a), grainSize, light];
             });
 
             // A sparse layer of pin lights sits on the snowy tips, above the finer frost.
@@ -4353,18 +4363,18 @@ window.addEventListener('keydown', (e) => {
                 const t = 1 - Math.sqrt(Math.random()), a = Math.random()*TAU;
                 const r = radius*(1-t)**.92*(.85+.15*Math.random());
                 return [Math.cos(a)*r, height*(t-.5), Math.sin(a)*r,
-                    2.8+3*Math.random(), 1.35+Math.random()*1.3];
+                    1.7+1.6*Math.random(), .96+Math.random()*.8];
             });
 
-            // A three-strand silver garland with a fine dusting of larger ice crystals.
-            frostLayer(mainGroup, IS_MOBILE ? 5700 : 9600, i => {
-                const t = Math.random(), strand = i % 3;
+            // A fine double-strand silver garland with a fine dusting of larger ice crystals.
+            frostLayer(mainGroup, IS_MOBILE ? 6900 : 11000, i => {
+                const t = Math.random(), strand = i % 2;
                 const a = 4.75 * TAU * t + .12;
                 const r = radius * (1-t)**.93 * 1.075 + .08;
-                const y = height * (t-.5) + .35 + strand*.075 + .055*Math.random();
+                const y = height * (t-.5) + .35 + strand*.034 + .018*Math.random();
                 const bead = i%31 === 0;
-                return [Math.cos(a)*r, y, Math.sin(a)*r, bead ? 3.9 : 1.1+Math.random()*.6,
-                    bead ? 2.2 : .68 + .45*Math.random()];
+                return [Math.cos(a)*r, y, Math.sin(a)*r, bead ? 1.75 : .64+Math.random()*.38,
+                    bead ? 1.22 : .60 + .30*Math.random()];
             });
 
             // Five engraved star points, built from a fan of curved silver filaments.
@@ -4499,103 +4509,169 @@ window.addEventListener('keydown', (e) => {
             createSnow();
         };
 
-        // ---------- 摄像头 / 手势：带可见状态与重试 ----------
-        let CAM_STATE = 'idle', camStream = null, camStarting = false;
+        const cameraPanel = document.getElementById('webcam-wrapper');
+        const preview = document.getElementById('webcam-canvas');
+        const previewContext = preview.getContext('2d');
+        const cameraMessage = document.getElementById('cam-msg');
+        const retryCamera = document.getElementById('cam-retry');
+        const fingerChains = [[0,1,2,3,4],[0,5,6,7,8],[5,9,13,17,0],[9,10,11,12],[13,14,15,16],[17,18,19,20]];
+        let cameraSession = 0, stream = null, modelPromise, previewFrame = 0;
+        let lastVideoTime = -1, lastDetection = 0, recognized = '', stableFrames = 0;
 
         function camHint() {
-            switch (CAM_STATE) {
-                case 'live': return STATE.hand.detected ? ' · 手势识别中' : ' · 等待手势（20-30cm）';
-                case 'requesting': return ' · 摄像头连接中…';
-                case 'denied': return ' · 摄像头权限被拒：点『重试』';
-                case 'busy': return ' · 摄像头被其他页面占用：关掉后用『重试』';
-                case 'no-device': return ' · 没找到摄像头';
-                case 'ended': return ' · 摄像头已断开：点『重试』';
-                case 'error': return ' · 摄像头异常：点『重试』';
-                default: return '';
-            }
+            return STATE.hand.detected ? ' · 手势识别中' : '';
         }
-
-        function setCamState(state, detail) {
-            CAM_STATE = state;
-            window.CAM_STATE = state;
-            const dot = document.getElementById('cam-status');
-            if (dot) {
-                dot.classList.toggle('active', state === 'live');
-                const c = state === 'live' ? '#00ff00' : (state === 'requesting' ? '#ffcc00' : '#ff3333');
-                dot.style.background = c;
-                dot.style.boxShadow = '0 0 6px ' + c;
-            }
-            const names = { idle: '摄像头未启动', requesting: '摄像头连接中…', live: '摄像头已连接', denied: '权限被拒',
-                            busy: '被其他页面占用', 'no-device': '未找到摄像头', ended: '摄像头已断开', error: '摄像头异常' };
-            const msg = document.getElementById('cam-msg');
-            if (msg) msg.innerText = detail ? ((names[state] || state) + '：' + detail) : (names[state] || state);
-            const btn = document.getElementById('cam-retry');
-            if (btn) btn.classList.toggle('show', state !== 'live' && state !== 'requesting');
+        function gestureMessage(message, retry = false) {
+            if (cameraMessage.textContent !== message) cameraMessage.textContent = message;
+            retryCamera.classList.toggle('show', retry);
+        }
+        function releaseCamera() {
+            cancelAnimationFrame(previewFrame);
+            if (stream) stream.getTracks().forEach(track => track.stop());
+            stream = null;
+            if (videoElement) videoElement.srcObject = null;
+            previewContext.clearRect(0, 0, preview.width, preview.height);
+            document.getElementById('cam-status').classList.remove('active');
+            STATE.hand.detected = false;
+            stableFrames = 0;
+            recognized = '';
+            lastVideoTime = -1;
             refreshHint();
         }
-
-        async function startCamera() {
-            if (camStarting) return false;
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setCamState('no-device'); return false; }
-            camStarting = true;
-            try {
-                if (camStream) { camStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); camStream = null; }
-                setCamState('requesting');
-                const stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } },
-                    audio: false
-                });
-                camStream = stream;
-                videoElement = document.getElementById('webcam-video');
-                videoElement.srcObject = stream;
-                await videoElement.play().catch(() => {});
-                renderWebcamPreview();
-                const track = stream.getVideoTracks()[0];
-                if (track) track.addEventListener('ended', () => setCamState('ended'));
-                setCamState('live');
-                return true;
-            } catch (e) {
-                const n = (e && e.name) || '';
-                if (n === 'NotAllowedError' || n === 'SecurityError' || n === 'PermissionDeniedError') {
-                    setCamState('denied', '在地址栏摄像头图标里允许');
-                } else if (n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError') {
-                    setCamState('busy', '关掉其他占用摄像头的标签页');
-                    setTimeout(() => { if (CAM_STATE === 'busy') startCamera(); }, 4000);
-                } else if (n === 'NotFoundError' || n === 'DevicesNotFoundError' || n === 'OverconstrainedError') {
-                    setCamState('no-device');
-                } else {
-                    setCamState('error', n || String(e));
-                }
-                console.warn('camera unavailable', e);
-                return false;
-            } finally {
-                camStarting = false;
+        function showCamera(open) {
+            STATE.cameraVisible = open;
+            cameraPanel.classList.toggle('camera-hidden', !open);
+            for (const id of ['gesture-toggle', 'toggle-cam-btn', 'mb-cam']) {
+                const button = document.getElementById(id);
+                button.setAttribute('aria-pressed', String(open));
+                const label = button.querySelector('span') || button;
+                label.textContent = open ? '关闭手势' : '开启手势';
             }
         }
-
-        async function initMediaPipe() {
-            await startCamera();
-            try {
-                const { FilesetResolver, HandLandmarker } = await import('@mediapipe/tasks-vision');
-                const v = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm");
-                const opts = (delegate) => ({ baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task", delegate: delegate }, runningMode: "VIDEO", numHands: 1 });
-                try { handLandmarker = await HandLandmarker.createFromOptions(v, opts("GPU")); }
-                catch (errGPU) { console.warn('GPU delegate failed, retry CPU', errGPU); handLandmarker = await HandLandmarker.createFromOptions(v, opts("CPU")); }
-                predictWebcam();
-            } catch (e) { console.warn('hand model failed', e); }
+        function closeCamera() {
+            cameraSession++;
+            releaseCamera();
+            showCamera(false);
         }
+        async function loadHandModel() {
+            const base = new URL('assets/hand/', location.protocol === 'file:'
+                ? 'https://smikey12.github.io/christmas-tree-v17.6/' : document.baseURI);
+            const { FilesetResolver, HandLandmarker } = await import(new URL('vision.js', base).href);
+            const files = await FilesetResolver.forVisionTasks(new URL('wasm', base).href);
+            const create = delegate => HandLandmarker.createFromOptions(files, {
+                baseOptions: { modelAssetPath: new URL('hand_landmarker.task', base).href, delegate },
+                runningMode: 'VIDEO', numHands: 1
+            });
+            try { return await create('GPU'); } catch { return await create('CPU'); }
+        }
+        function drawHand(points) {
+            const x = i => points[i].x * preview.width, y = i => points[i].y * preview.height;
+            previewContext.strokeStyle = '#a9dfff';
+            previewContext.fillStyle = '#fff';
+            previewContext.lineWidth = 2;
+            previewContext.beginPath();
+            for (const chain of fingerChains) {
+                previewContext.moveTo(x(chain[0]), y(chain[0]));
+                for (const i of chain.slice(1)) previewContext.lineTo(x(i), y(i));
+            }
+            previewContext.stroke();
+            for (let i = 0; i < points.length; i++) {
+                previewContext.beginPath();
+                previewContext.arc(x(i), y(i), 2.5, 0, TAU);
+                previewContext.fill();
+            }
+        }
+        function processHand(points) {
+            STATE.hand.detected = Boolean(points);
+            document.getElementById('cam-status').classList.toggle('active', Boolean(points));
+            if (!points) {
+                recognized = ''; stableFrames = 0;
+                gestureMessage('请将整只手放入画面'); refreshHint(); return;
+            }
+            drawHand(points);
+            STATE.hand.x = points[9].x * 2 - 1;
+            STATE.hand.y = points[9].y * 2 - 1;
+            const aspect = videoElement.videoWidth / videoElement.videoHeight;
+            const distance = (a,b) => Math.hypot((points[a].x-points[b].x)*aspect, points[a].y-points[b].y);
+            const palm = Math.max(.001, distance(0,9));
+            const extended = [8,12,16,20].filter(i => distance(0,i) > distance(0,i-2) + .22*palm).length;
+            const pinch = distance(4,8)/palm;
+            let action = '';
+            if (extended === 0 && distance(8,0) < palm*1.38) action = 'fist';
+            else if (pinch < .32) action = 'pinch';
+            else if (extended >= 3 && pinch > .48) action = 'open';
+            stableFrames = action === recognized ? stableFrames + 1 : 1;
+            recognized = action;
+            if (stableFrames === 2) {
+                if (action === 'fist') setMode('TREE');
+                if (action === 'open') setMode('SCATTER');
+                if (action === 'pinch' && STATE.mode !== 'FOCUS') triggerPhotoGrab();
+            }
+            if (STATE.mode === 'FOCUS' && pinch > .52 && action !== 'fist') setMode('SCATTER');
+            const names = { fist:'握拳 · 聚合', open:'张手 · 散开', pinch:'捏合 · 抓图' };
+            gestureMessage(names[action] || '已识别手部');
+            refreshHint();
+        }
+        function updatePreview(now) {
+            if (!stream) return;
+            if (videoElement.readyState >= 2 && videoElement.currentTime !== lastVideoTime &&
+                now-lastDetection >= (IS_MOBILE ? 70 : 45)) {
+                lastVideoTime = videoElement.currentTime;
+                lastDetection = now;
+                previewContext.drawImage(videoElement, 0, 0, preview.width, preview.height);
+                if (handLandmarker) {
+                    try { processHand(handLandmarker.detectForVideo(videoElement, now).landmarks[0]); }
+                    catch {
+                        releaseCamera();
+                        gestureMessage('识别中断，请重试', true);
+                        return;
+                    }
+                }
+            }
+            previewFrame = requestAnimationFrame(updatePreview);
+        }
+        async function openCamera() {
+            const session = ++cameraSession;
+            releaseCamera();
+            showCamera(true);
+            gestureMessage('请允许摄像头访问');
+            let loadingModel = false;
+            try {
+                if (!navigator.mediaDevices?.getUserMedia) throw new Error('浏览器不支持摄像头，请用 HTTPS 打开');
+                const media = await navigator.mediaDevices.getUserMedia({
+                    video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}, audio:false
+                });
+                if (session !== cameraSession) { media.getTracks().forEach(track => track.stop()); return; }
+                stream = media;
+                videoElement = document.getElementById('webcam-video');
+                videoElement.srcObject = media;
+                media.getVideoTracks()[0].addEventListener('ended', () => {
+                    if (session !== cameraSession) return;
+                    cameraSession++; releaseCamera(); gestureMessage('摄像头已断开，请重试', true);
+                }, {once:true});
+                await videoElement.play();
+                if (session !== cameraSession) return;
+                previewFrame = requestAnimationFrame(updatePreview);
+                loadingModel = true;
+                gestureMessage('正在加载手势模型…');
+                modelPromise ??= loadHandModel().catch(error => { modelPromise = null; throw error; });
+                const model = await modelPromise;
+                if (session !== cameraSession) return;
+                handLandmarker = model;
+                gestureMessage('请将整只手放入画面');
+            } catch (error) {
+                if (session !== cameraSession) return;
+                releaseCamera();
+                const messages = { NotAllowedError:'请在浏览器中允许摄像头后重试',
+                    NotFoundError:'未找到摄像头', NotReadableError:'摄像头被占用，请关闭占用程序' };
+                gestureMessage(loadingModel ? '手势模型加载失败，请重试' : messages[error.name] || error.message, true);
+            }
+        }
+        window.toggleCameraDisplay = () => STATE.cameraVisible ? closeCamera() : openCamera();
+        document.getElementById('gesture-toggle').addEventListener('click', window.toggleCameraDisplay);
+        retryCamera.addEventListener('click', openCamera);
+        window.addEventListener('pagehide', closeCamera);
 
-        (function bindCamRetry() {
-            const b = document.getElementById('cam-retry');
-            if (b) b.addEventListener('click', () => { if (handLandmarker) startCamera(); else initMediaPipe(); });
-        })();
-
-        window.addEventListener('pagehide', () => {
-            if (camStream) camStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
-        });
-        function renderWebcamPreview(){const c=document.getElementById('webcam-canvas'),x=c.getContext('2d',{willReadFrequently:true});function d(){if(videoElement.readyState>=2)x.drawImage(videoElement,0,0,c.width,c.height);requestAnimationFrame(d)}d()}
-        let lvt=-1,lastDetect=0;async function predictWebcam(){if(videoElement&&handLandmarker&&videoElement.readyState>=2&&videoElement.currentTime!==lvt){const now=performance.now();if(now-lastDetect>=(IS_MOBILE?70:33)){lastDetect=now;lvt=videoElement.currentTime;try{const r=handLandmarker.detectForVideo(videoElement,now);processGestures(r);refreshHint();document.getElementById('cam-status').classList.toggle('active',r.landmarks.length>0);}catch(e){console.warn(e);}}}requestAnimationFrame(predictWebcam);}
-        function processGestures(r){if(r.landmarks&&r.landmarks.length>0){STATE.hand.detected=true;const lm=r.landmarks[0];STATE.hand.x=(lm[9].x-0.5)*2;STATE.hand.y=(lm[9].y-0.5)*2;const thumb=lm[4],index=lm[8],wrist=lm[0],middle=lm[12];const pd=Math.hypot(thumb.x-index.x,thumb.y-index.y);const od=Math.hypot(middle.x-wrist.x,middle.y-wrist.y);if(STATE.mode==='FOCUS'){if(pd>0.1)setMode('SCATTER');return;}if(pd<0.05&&STATE.mode!=='FOCUS')triggerPhotoGrab();else if(od>0.4)setMode('SCATTER');else if(od<0.2)setMode('TREE');}else STATE.hand.detected=false;}
 
         window.setupEvents=()=>{
             document.getElementById('file-input').addEventListener('change',e=>{Array.from(e.target.files).forEach(f=>{const r=new FileReader();r.onload=ev=>{const i=new Image();i.src=ev.target.result;i.onload=()=>{const id=savePhotoToDB(ev.target.result);createPhotoTexture(ev.target.result,id)}};r.readAsDataURL(f)})});
@@ -4740,6 +4816,6 @@ if(manualRotateState.x!==0||manualRotateState.y!==0){const s=CONFIG.interaction.
         })();
 
         if (!IS_MOBILE) window.toggleUI();
-        window.toggleCameraDisplay();
+        showCamera(false);
         init();
     </script></body></html>
