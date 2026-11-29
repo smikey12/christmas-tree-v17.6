@@ -202,9 +202,7 @@
             #gesture-toggle { display: none; }
             #webcam-wrapper { width: 140px; height: 105px; }
         }
-        #photo-focus { position:absolute; z-index:8; bottom:max(15vh,88px); left:5%; right:5%; margin:0; pointer-events:none; text-align:center; color:#d8e7f1; font:13px/1.6 system-ui,sans-serif; text-shadow:0 1px 4px #030a12,0 0 10px #030a12; }
-        #photo-focus[hidden], #photo-focus figcaption[hidden] { display:none; }
-        #photo-focus a { color:inherit; pointer-events:auto; text-underline-offset:3px; }
+        #photo-focus { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
     </style><script>/* Three.js r160
 The MIT License
 
@@ -4026,7 +4024,7 @@ three/build/three.module.js:
    * SPDX-License-Identifier: MIT
    *)
 */
-</script></head><body><div id="loader"><div class="spinner"></div><div class="loader-text">SYSTEM INITIALIZING</div></div><div id="canvas-container"></div><figure id="photo-focus" aria-live="polite" hidden><figcaption hidden><span></span> · <a class="photo-author" target="_blank" rel="noopener noreferrer"></a></figcaption></figure><div id="title-container" class="winter-title"><h1 id="display-line1" class="title-line">Merry</h1><h1 id="display-line2" class="title-line">Christmas</h1></div><div id="ui-layer"><div id="top-right-controls"><button type="button" id="music-toggle" class="elegant-btn glass-panel" onclick="toggleMusicPlay()" aria-pressed="false" title="願い～あの頃のキミへ～ · 當山みれい（30 秒试听）">♫ 播放音乐</button><button type="button" class="elegant-btn glass-panel" id="gesture-toggle" aria-pressed="false">开启手势</button><button class="elegant-btn glass-panel" id="fs-btn" onclick="toggleFullScreen()" style="padding: 6px 12px;">⛶ 全屏显示</button><button class="elegant-btn glass-panel" id="toggle-ui-btn" onclick="toggleUI()" style="padding: 6px 12px;">场景设置</button></div><div id="left-sidebar"><div class="top-left-panel glass-panel"><div class="ui-title-main">场景定制</div>
+</script></head><body><div id="loader"><div class="spinner"></div><div class="loader-text">SYSTEM INITIALIZING</div></div><div id="canvas-container"></div><span id="photo-focus" role="status" aria-live="polite"></span><div id="title-container" class="winter-title"><h1 id="display-line1" class="title-line">Merry</h1><h1 id="display-line2" class="title-line">Christmas</h1></div><div id="ui-layer"><div id="top-right-controls"><button type="button" id="music-toggle" class="elegant-btn glass-panel" onclick="toggleMusicPlay()" aria-pressed="false" title="願い～あの頃のキミへ～ · 當山みれい（30 秒试听）">♫ 播放音乐</button><button type="button" class="elegant-btn glass-panel" id="gesture-toggle" aria-pressed="false">开启手势</button><button class="elegant-btn glass-panel" id="fs-btn" onclick="toggleFullScreen()" style="padding: 6px 12px;">⛶ 全屏显示</button><button class="elegant-btn glass-panel" id="toggle-ui-btn" onclick="toggleUI()" style="padding: 6px 12px;">场景设置</button></div><div id="left-sidebar"><div class="top-left-panel glass-panel"><div class="ui-title-main">场景定制</div>
                 <div class="ui-title-sub">祝福语录</div><div class="control-row"><input type="text" id="input-line1" class="input-glass" placeholder="第一行文字" oninput="updateTextConfig()"><input type="text" id="input-line2" class="input-glass" placeholder="第二行文字" oninput="updateTextConfig()" style="margin-top:2px;"></div><div class="ui-title-sub">字体风格</div><select id="font-select" class="input-glass" onchange="updateTextConfig()"><option value="winter">雪夜斜体</option><option value="style1">书法韵味</option><option value="style2">古典衬线</option><option value="style3">优雅手写</option><option value="style4">艺术线条</option><option value="style5">复古重磅</option></select><div class="control-row"><div class="ui-title-sub" style="margin-top:6px;">大小 & 颜色</div><div style="display:flex; gap:8px; align-items:center;"><input type="range" min="50" max="250" value="100" id="slider-fontsize" oninput="updateTextConfig()"><input type="color" id="color-picker" value="#e3f1ff" oninput="updateTextConfig()" style="width:30px; height:20px; border:none;"></div></div><div class="ui-title-sub" style="border-top:1px solid rgba(255,255,255,0.05); padding-top:6px; margin-top:6px;">背景音乐</div><div class="control-label" id="song-info">願い～あの頃のキミへ～ · 當山みれい（30 秒试听） · <a href="https://music.apple.com/cn/song/1538281338" target="_blank" rel="noopener noreferrer" style="color:inherit">在 Apple Music 收听完整歌曲</a></div><span class="control-label" id="local-song" hidden></span><span id="music-message" role="status" class="control-label"></span><div style="display:flex; gap:8px; margin-bottom:4px;"><button class="elegant-btn" onclick="toggleMusicPlay()" id="play-btn" style="flex:2; font-size:14px;">⏯</button><button class="elegant-btn" onclick="replayMusic()" style="flex:1; font-size:14px;">⟲</button></div><div class="control-row"><span class="control-label" style="text-align:center;">音量调节</span><input type="range" min="0" max="100" value="50" id="slider-volume" oninput="updateVolume(this.value)"></div><div class="ui-title-sub" style="border-top:1px solid rgba(255,255,255,0.05); padding-top:6px; margin-top:6px;">粒子控制</div><div class="control-row"><label class="control-label" for="render-quality">渲染画质</label><select class="input-glass" id="render-quality"><option value="high">高清</option><option value="smooth">流畅</option></select></div><div class="particle-scroll-container"><div class="control-row"><span class="control-label">霜晶密度 (树)</span><input type="range" min="500" max="3000" value="1500" id="slider-tree"></div><div class="control-row"><span class="control-label">星尘密度 (光环)</span><input type="range" min="500" max="5000" value="2500" id="slider-dust"></div><div class="control-row"><span class="control-label">雪花数量</span><input type="range" min="0" max="3000" step="100" value="1500" id="slider-snow-count" onchange="updateSnowSettings()"></div><div class="control-row"><span class="control-label">雪花大小</span><input type="range" min="0.05" max="0.3" step="0.01" value="0.12" id="slider-snow-size" onchange="updateSnowSettings()"></div><div class="control-row"><span class="control-label">下落速度</span><input type="range" min="1.0" max="8.0" step="0.5" value="3.5" id="slider-snow-speed" oninput="updateSnowSpeed(this.value)"></div></div><button class="elegant-btn" style="width:100%; margin-top:8px;" onclick="applyParticleSettings()">应用粒子密度</button></div><div class="top-left-panel glass-panel"><div class="ui-title-main">交互中控</div><div class="ui-title-sub">形态切换</div><div class="interaction-grid"><button class="elegant-btn" style="flex:1;" onclick="setMode('TREE')">聚合 (Space)</button><button class="elegant-btn" style="flex:1;" onclick="setMode('SCATTER')">散开 (Z)</button></div><button class="elegant-btn" style="width:100%;" onclick="triggerPhotoGrab()">抓取照片 (X)</button><div class="control-row" style="margin-top:8px;"><span class="control-label">旋转速度 (散开)</span><input type="range" min="0.1" max="5.0" step="0.1" value="1.4" oninput="updateRotationSpeed(this.value)"></div><div class="direction-pad"><div></div><div class="dir-btn" onmousedown="startRotate('up')" onmouseup="stopRotate()" onmouseleave="stopRotate()">▲</div><div></div><div class="dir-btn" onmousedown="startRotate('left')" onmouseup="stopRotate()" onmouseleave="stopRotate()">◀</div><div class="dir-btn" onclick="resetRotation()" style="font-size:10px;">●</div><div class="dir-btn" onmousedown="startRotate('right')" onmouseup="stopRotate()" onmouseleave="stopRotate()">▶</div><div></div><div class="dir-btn" onmousedown="startRotate('down')" onmouseup="stopRotate()" onmouseleave="stopRotate()">▼</div><div></div></div></div></div><div class="bottom-left-panel glass-panel"><div class="ui-title-main" style="font-size:12px; margin-bottom:5px;">资源管理</div><label class="elegant-btn"> + 上传照片 <input type="file" id="file-input" multiple accept="image/*"> </label><button class="elegant-btn" onclick="openDeleteManager()">▣ 管理照片</button><label class="elegant-btn" id="music-upload-label"> ♫ 背景音乐 <input type="file" id="music-input" accept=".mp3,audio/mpeg"> </label><button class="elegant-btn" id="toggle-cam-btn" onclick="toggleCameraDisplay()">开启手势</button></div></div><div id="gesture-hint">正在初始化系统...</div><div id="webcam-wrapper" class="camera-hidden"><canvas id="webcam-canvas" width="320" height="240"></canvas><div id="cam-status"></div><div id="cam-msg" role="status">摄像头未启动</div><button id="cam-retry" class="cam-retry" title="重试摄像头">重试</button></div><video id="webcam-video" autoplay playsinline muted style="display:none"></video><div id="delete-manager" class="hidden"><div class="manager-title">照片库管理</div><div id="photo-grid"></div><div class="manager-actions"><button class="elegant-btn btn-red glass-panel" onclick="clearAllPhotos()" style="padding: 8px 20px;">清空上传照片</button><button class="elegant-btn glass-panel" onclick="closeDeleteManager()" style="padding: 8px 20px;">关闭</button></div></div><div id="mobile-bar">
             <button class="mbtn" id="mb-tree"><b>🎄</b><span>聚合</span></button>
             <button class="mbtn" id="mb-scatter"><b>✨</b><span>散开</span></button>
@@ -4178,7 +4176,7 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
         window.setMode = function(mode) {
             STATE.mode = mode;
             STATE.focusTarget = null;
-            focusFrame.hidden = mode !== 'FOCUS';
+            if (mode !== 'FOCUS') focusFrame.textContent = '';
             refreshHint();
         };
 
@@ -4196,16 +4194,7 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
             }
             if (!best) return false;
             STATE.focusType = Math.floor(Math.random()*4);
-            const caption = focusFrame.querySelector('figcaption');
-            const credit = defaultAlbum[best.defaultSlot];
-            caption.hidden = !credit;
-            focusFrame.setAttribute("aria-label",best.title);
-            if (credit) {
-                caption.querySelector('span').textContent = credit.title;
-                const author = caption.querySelector('.photo-author');
-                author.textContent = credit.author;
-                author.href = credit.source;
-            }
+            focusFrame.textContent = best.title;
             setMode('FOCUS');
             STATE.focusTarget = best.mesh;
             return true;
@@ -4322,15 +4311,55 @@ window.addEventListener('keydown', (e) => {
         function setupPostProcessing() { const r=new RenderPass(scene,camera); const b=new UnrealBloomPass(new THREE.Vector2(window.innerWidth,window.innerHeight),1.5,0.4,0.85); b.threshold=0.86; b.strength=IS_MOBILE?0.31:0.38; b.radius=IS_MOBILE?0.32:0.4; composer=new EffectComposer(renderer); composer.addPass(r); composer.addPass(b); }
         window.updateSnowSettings=()=> { CONFIG.snow.sizeBase=parseFloat(document.getElementById('slider-snow-size').value); CONFIG.snow.count=parseInt(document.getElementById('slider-snow-count').value); createSnow(); };
         window.updateSnowSpeed=(v)=> { CONFIG.snow.speed=parseFloat(v); };
+        const photoPoses = [
+            {x:0, y:1, z:38, scale:3, roll:0, pitch:0},
+            {x:-4, y:2, z:35, scale:3, roll:.38, pitch:0},
+            {x:3, y:0, z:32, scale:3.5, roll:-.15, pitch:0},
+            {x:0, y:-2.5, z:30, scale:4.8, roll:0, pitch:-.4}
+        ];
+        const focusMagnification = 1.3;
+        const focusPoint = new THREE.Vector3();
+        function focusDestination(frame, pose) {
+            const {width,height} = frame.children[0].geometry.parameters;
+            const halfScale = pose.scale*focusMagnification/2;
+            const c = Math.cos(pose.roll), s = Math.abs(Math.sin(pose.roll));
+            const halfW = halfScale*(width*c+height*s), halfH = halfScale*(height*c+width*s);
+            const p = camera.worldToLocal(focusPoint.set(pose.x,pose.y,pose.z));
+            const slope = Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+            const tiltDepth = halfScale*height*Math.abs(Math.sin(pose.pitch));
+            const depth = Math.max(-p.z, tiltDepth+(halfW+.7)/(slope*camera.aspect), tiltDepth+(halfH+.7)/slope);
+            const nearDepth = depth-tiltDepth;
+            const roomX = Math.max(0,nearDepth*slope*camera.aspect-halfW-.7);
+            const roomY = Math.max(0,nearDepth*slope-halfH-.7);
+            p.set(THREE.MathUtils.clamp(p.x,-roomX,roomX),THREE.MathUtils.clamp(p.y,-roomY,roomY),-depth);
+            return frame.parent.worldToLocal(camera.localToWorld(p));
+        }
         class Particle {
             constructor(m,t,d=false){this.mesh=m;this.type=t;this.isDust=d;this.posTree=new THREE.Vector3();this.posScatter=new THREE.Vector3();this.baseScale=m.scale.x;this.photoId=null;const s=(t==='PHOTO')?0.3:2.0;this.spinSpeed=new THREE.Vector3((Math.random()-0.5)*s,(Math.random()-0.5)*s,(Math.random()-0.5)*s);this.calcPos();}
             calcPos(){const h=CONFIG.particles.treeHeight;let t=Math.pow(Math.random(),0.8);const y=(t*h)-(h/2);let rm=Math.max(0.5,CONFIG.particles.treeRadius*(1.0-t));const a=t*50*Math.PI+Math.random()*Math.PI;const r=rm*(0.8+Math.random()*0.4);this.posTree.set(Math.cos(a)*r,y,Math.sin(a)*r);let rs=this.isDust?(12+Math.random()*20):(8+Math.random()*12);const th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);this.posScatter.set(rs*Math.sin(ph)*Math.cos(th),rs*Math.sin(ph)*Math.sin(th),rs*Math.cos(ph));}
             update(dt,mode,ft){
-                let tg=this.posTree; if(mode==='SCATTER')tg=this.posScatter; else if(mode==='FOCUS'){if(this.mesh===ft){let off=new THREE.Vector3(0,1,38);if(STATE.focusType===1)off.set(-4,2,35);else if(STATE.focusType===2)off.set(3,0,32);else if(STATE.focusType===3)off.set(0,-2.5,30);const im=new THREE.Matrix4().copy(mainGroup.matrixWorld).invert();tg=off.applyMatrix4(im);}else tg=this.posScatter;}
-                const ls=(mode==='FOCUS'&&this.mesh===ft)?8.0:4.0; this.mesh.position.lerp(tg,ls*dt);
+                const held = mode === 'FOCUS' && this.mesh === ft;
+                const pose = photoPoses[STATE.focusType];
+                let destination = mode === 'TREE' ? this.posTree : this.posScatter;
+                if (held) destination = focusDestination(this.mesh,pose);
+                this.mesh.position.lerp(destination,(held ? 8 : 4)*dt);
                 if(mode==='SCATTER'){this.mesh.rotation.x+=this.spinSpeed.x*dt;this.mesh.rotation.y+=this.spinSpeed.y*dt;this.mesh.rotation.z+=this.spinSpeed.z*dt;}else if(mode==='TREE'){this.mesh.rotation.x=THREE.MathUtils.lerp(this.mesh.rotation.x,0,dt);this.mesh.rotation.z=THREE.MathUtils.lerp(this.mesh.rotation.z,0,dt);this.mesh.rotation.y+=0.5*dt;}
-                if(mode==='FOCUS'&&this.mesh===ft){this.mesh.lookAt(camera.position);if(STATE.focusType===1)this.mesh.rotateZ(0.38);if(STATE.focusType===2)this.mesh.rotateZ(-0.15);if(STATE.focusType===3)this.mesh.rotateX(-0.4);}
-                let s=this.baseScale;if(this.isDust){s=this.baseScale*(0.8+0.4*Math.sin(clock.elapsedTime*4+this.mesh.id));if(mode==='TREE')s=0;}else if(mode==='SCATTER'&&this.type==='PHOTO')s=this.baseScale*2.5;else if(mode==='FOCUS'){if(this.mesh===ft){if(STATE.focusType===2)s=3.5;else if(STATE.focusType===3)s=4.8;else s=3.0;}else s=this.baseScale*0.8;}this.mesh.scale.lerp(new THREE.Vector3(s,s,s),6*dt);
+                if (held) {
+                    this.mesh.lookAt(camera.position);
+                    this.mesh.rotateZ(pose.roll);
+                    this.mesh.rotateX(pose.pitch);
+                }
+                let scale = this.baseScale;
+                if (this.isDust) {
+                    scale = mode === 'TREE' ? 0 : scale*(.8+.4*Math.sin(clock.elapsedTime*4+this.mesh.id));
+                } else if (mode === 'TREE' && this.type === 'PHOTO') {
+                    scale *= 1.25;
+                } else if (mode === 'SCATTER' && this.type === 'PHOTO') {
+                    scale *= 2.5;
+                } else if (mode === 'FOCUS') {
+                    scale = held ? pose.scale*focusMagnification : scale*.8;
+                }
+                this.mesh.scale.lerp(new THREE.Vector3(scale,scale,scale),6*dt);
             }
         }
 
