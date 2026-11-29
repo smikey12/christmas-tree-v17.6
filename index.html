@@ -88,7 +88,7 @@
         #top-right-controls { position: absolute; top: 15px; right: 15px; pointer-events: auto; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; z-index: 50; }
         #webcam-wrapper { position: absolute; bottom: 15px; right: 15px; width: 160px; height: 120px; border: 1px solid rgba(168, 195, 219, 0.5); border-radius: 4px; box-shadow: 0 0 20px rgba(0, 0, 0, 0.9); overflow: hidden; z-index: 20; pointer-events: auto; background: #000; transition: opacity 0.4s ease, transform 0.4s ease; }
         #webcam-wrapper.camera-hidden { opacity: 0; pointer-events: none; transform: translateY(10px); }
-        #webcam-canvas { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+        #webcam-canvas { width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1); display: block; }
         #cam-status { position: absolute; bottom: 5px; right: 5px; width: 6px; height: 6px; background: #550000; border-radius: 50%; box-shadow: 0 0 4px #ff0000; z-index: 30; transition: 0.2s; }
         #cam-status.active { background: #00ff00; box-shadow: 0 0 6px #00ff00; }
         
@@ -151,7 +151,7 @@
             .particle-scroll-container { max-height: 170px; }
 
             #gesture-hint { bottom: calc(70px + env(safe-area-inset-bottom)); font-size: 11px; }
-            #webcam-wrapper { top: calc(6px + env(safe-area-inset-top)); left: 6px; right: auto; bottom: auto; width: 96px; height: 72px; }
+            #webcam-wrapper { top: calc(6px + env(safe-area-inset-top)); left: calc(6px + env(safe-area-inset-left)); right: auto; bottom: auto; }
             #photo-grid { width: 92% !important; }
 
             #mobile-bar {
@@ -176,7 +176,6 @@
             .mbtn b { font-size: 15px; }
             #gesture-hint { display: none; }
             #left-sidebar { bottom: calc(52px + env(safe-area-inset-bottom)); max-height: 78vh; max-height: 78dvh; }
-            #webcam-wrapper { width: 78px; height: 58px; }
             #title-container { top: 4%; }
         }
         #title-container.winter-title { top: 91.5%; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: .55em; padding: 0; width: max-content; max-width: 90vw; }
@@ -198,7 +197,12 @@
         #cam-status.active { background: #b0ffda; box-shadow: 0 0 5px #89e2c0; }
         @media (max-width:760px), (hover:none) and (pointer:coarse) {
             #gesture-toggle { display: none; }
-            #webcam-wrapper { width: 140px; height: 105px; }
+            #webcam-wrapper {
+                --camera-aspect: 1.333333;
+                width: min(140px, 35vw, calc(min(160px, 24vh) * var(--camera-aspect)));
+                height: auto;
+                aspect-ratio: var(--camera-aspect);
+            }
         }
         #photo-focus { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
     </style></head><body><div id="loader">
@@ -4737,6 +4741,16 @@ window.addEventListener('keydown', (e) => {
             });
             try { return await create('GPU'); } catch { return await create('CPU'); }
         }
+        function sizeCameraPreview() {
+            const width = videoElement.videoWidth, height = videoElement.videoHeight;
+            if (!width || !height) return;
+            const scale = Math.min(1, 320 / Math.max(width, height));
+            preview.width = Math.max(1, Math.round(width * scale));
+            preview.height = Math.max(1, Math.round(height * scale));
+            cameraPanel.style.setProperty('--camera-aspect', String(width / height));
+        }
+        document.getElementById('webcam-video').addEventListener('resize', sizeCameraPreview);
+
         function drawHand(points) {
             const x = i => points[i].x * preview.width, y = i => points[i].y * preview.height;
             previewContext.strokeStyle = '#a9dfff';
@@ -4877,6 +4891,7 @@ window.addEventListener('keydown', (e) => {
                 }, {once:true});
                 await videoElement.play();
                 if (session !== cameraSession) return;
+                sizeCameraPreview();
                 previewFrame = requestAnimationFrame(updatePreview);
                 loadingModel = true;
                 gestureMessage('正在加载手势模型…');
